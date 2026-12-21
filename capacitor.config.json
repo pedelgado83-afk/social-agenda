@@ -1,0 +1,6 @@
+{
+  "appId": "com.pedelgado.socialagenda",
+  "appName": "Social Agenda",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
