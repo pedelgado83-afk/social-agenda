@@ -1,0 +1,17 @@
+{
+  "name": "social-agenda",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Social Agenda: calendario de publicaciones con avisos nativos en Android",
+  "scripts": {
+    "preparar-web": "mkdir -p www && cp index.html www/"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/local-notifications": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
