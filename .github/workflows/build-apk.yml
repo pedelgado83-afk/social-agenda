@@ -43,6 +43,9 @@ jobs:
           open(p, 'w', encoding='utf-8').write(s)
           PY
 
+      - name: Generar iconos desde resources/icon.png
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#FFF4F2' --iconBackgroundColorDark '#FFF4F2'
+
       - run: npx cap sync android
 
       - name: Compilar APK de depuracion
