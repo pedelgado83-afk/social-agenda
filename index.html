@@ -1,32 +1,160 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Social Agenda</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Social Agenda</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf2f9;color:#17243a;font:16px Arial,sans-serif}header{background:#152f60;color:white;text-align:center;padding:24px 12px}h1{margin:0}main{max-width:650px;margin:auto;padding:16px}.card{background:white;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 3px 12px #0001}h2{color:#173b78}label{display:block;font-weight:bold;margin-top:12px}input,select,textarea{width:100%;padding:12px;margin-top:6px;border:1px solid #ccd5e2;border-radius:9px;font-size:16px}textarea{min-height:100px}button{border:0;border-radius:9px;padding:11px 12px;background:#1769d2;color:white;font-size:15px;cursor:pointer}button:focus-visible{outline:3px solid orange}button.secondary{background:#58708f}button.danger{background:#b52f40}button.success{background:#168653}.full{width:100%;margin-top:14px}.item{border-top:1px solid #ddd;padding:12px 0}.item p{white-space:pre-wrap;overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:7px}.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.cal-head h3{margin:0;text-align:center;text-transform:capitalize}.cal-head button{min-width:40px}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}.weekday{text-align:center;font-size:12px;font-weight:bold;color:#56657d;padding:8px 0}.day{background:#f0f4fa;color:#17243a;border:2px solid transparent;border-radius:9px;min-height:52px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px}.day:disabled{background:transparent}.day.selected{border-color:#1769d2;background:#dbeafe}.day.today{font-weight:bold;text-decoration:underline}.dot{background:#1769d2;color:white;border-radius:12px;font-size:11px;padding:1px 5px}.day.has{background:#e6efff}.day.selected.has{background:#dbeafe}.muted{color:#68758b}.entry{border-left:4px solid #1769d2;padding:8px 10px;margin:10px 0;background:#f5f8fd;border-radius:6px}.entry p{white-space:pre-wrap;overflow-wrap:anywhere}footer{text-align:center;padding:18px;color:#667}
-</style></head><body>
-<header><h1>📅 Social Agenda</h1><p>Organizá tus publicaciones</p></header><main>
+</style>
+</head>
+<body>
+<header><h1>📅 Social Agenda</h1><p>Organizá tus publicaciones</p></header>
+<main>
+<section class="card" id="login" hidden>
+<h2>🔐 Ingresar</h2>
+<form id="acceso"><label for="correo">Correo electrónico</label><input id="correo" type="email" autocomplete="username" required><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required><button class="full" id="entrar" type="submit">Ingresar</button></form>
+<p id="estadoLogin" role="status" aria-live="polite"></p>
+</section>
+<div id="app" hidden>
 <section class="card"><h2>➕ Nueva publicación</h2><form id="formulario"><input id="editarId" type="hidden"><label for="red">Red social</label><select id="red"><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>WhatsApp</option><option>YouTube</option><option>Otra</option></select><label for="texto">Contenido</label><textarea id="texto" required placeholder="Escribí tu publicación..."></textarea><label for="fecha">Fecha y hora</label><input id="fecha" type="datetime-local" required><button class="full" id="guardar" type="submit">💾 Guardar publicación</button><button id="cancelar" type="button" class="secondary full" hidden>Cancelar edición</button></form></section>
-<section class="card" id="seccionCalendario"><h2>📅 Calendario mensual</h2><div class="cal-head"><button id="prev" type="button" aria-label="Mes anterior">‹</button><h3 id="mes"></h3><button id="next" type="button" aria-label="Mes siguiente">›</button></div><div id="dias" class="grid" role="group" aria-label="Días del mes"></div><h3 id="seleccion"></h3><div id="eventos" aria-live="polite"></div></section>
-<section class="card"><h2>📋 Mis publicaciones</h2><p id="resumen"></p><div id="lista"></div></section></main><footer>Social Agenda · Versión de prueba</footer>
+<section class="card"><h2>📅 Calendario mensual</h2><div class="cal-head"><button id="prev" type="button" aria-label="Mes anterior">‹</button><h3 id="mes"></h3><button id="next" type="button" aria-label="Mes siguiente">›</button></div><div id="dias" class="grid" role="group" aria-label="Días del mes"></div><h3 id="seleccion"></h3><div id="eventos" aria-live="polite"></div></section>
+<section class="card"><h2>📋 Mis publicaciones</h2><p id="resumen"></p><div id="lista"></div></section>
+<button id="salir" type="button" class="secondary full">Cerrar sesión</button>
+</div>
+</main><footer>Social Agenda</footer>
+
 <script>
-const CLAVE='social_agenda_prueba_v1';let publicaciones=[];try{let a=JSON.parse(localStorage.getItem(CLAVE)||'[]');publicaciones=Array.isArray(a)?a:[]}catch{}
+const API='https://toskthtgkscupkurkahp.supabase.co',KEY='sb_publishable_LIoz2QdI59xfOk7fEVNBLA_K4cwwWXN';
 const $=id=>document.getElementById(id),form=$('formulario'),lista=$('lista'),fecha=$('fecha'),texto=$('texto'),red=$('red'),editarId=$('editarId'),cancelar=$('cancelar'),guardar=$('guardar');
-const hoy=new Date();let vista=new Date(hoy.getFullYear(),hoy.getMonth(),1);let seleccionado=`${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`;
+let sesion=null;try{sesion=JSON.parse(localStorage.getItem('sa_sesion')||'null')}catch{}
+let publicaciones=[];
+const hoy=new Date();let vista=new Date(hoy.getFullYear(),hoy.getMonth(),1);
+const p2=n=>String(n).padStart(2,'0');
+function fechaLocal(d){return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`}
 const claveDia=p=>String(p.fecha||'').slice(0,10);
+let seleccionado=fechaLocal(hoy).slice(0,10);
 function fecha24(v){let m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v||'');return m?`${m[3]}/${m[2]}/${m[1]}, ${m[4]}:${m[5]}`:'Fecha no disponible'}
 function boton(t,c,fn){let b=document.createElement('button');b.type='button';b.textContent=t;b.className=c;b.addEventListener('click',fn);return b}
-function guardarDatos(){try{localStorage.setItem(CLAVE,JSON.stringify(publicaciones));return true}catch{alert('No se pudieron guardar los datos');return false}}
 function limpiar(){form.reset();editarId.value='';cancelar.hidden=true;guardar.textContent='💾 Guardar publicación'}
 function editar(id){let p=publicaciones.find(x=>x.id===id);if(!p)return;editarId.value=p.id;red.value=p.red;texto.value=p.texto;fecha.value=p.fecha;cancelar.hidden=false;guardar.textContent='Guardar cambios';window.scrollTo({top:0,behavior:'smooth'})}
-function estado(id){let p=publicaciones.find(x=>x.id===id);if(!p)return;let viejo=p.estado;p.estado=viejo==='Pendiente'?'Publicada':'Pendiente';if(!guardarDatos())p.estado=viejo;render()}
-function eliminar(id){if(!confirm('¿Eliminar esta publicación?'))return;let viejo=publicaciones;publicaciones=publicaciones.filter(x=>x.id!==id);if(!guardarDatos())publicaciones=viejo;render()}
+
+/* ---------- Sesion y API de Supabase ---------- */
+function guardarSesion(d){sesion={access:d.access_token,refresh:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1000,uid:d.user.id};localStorage.setItem('sa_sesion',JSON.stringify(sesion))}
+function cerrarSesion(){sesion=null;localStorage.removeItem('sa_sesion');publicaciones=[];render();mostrarLogin()}
+async function tokenValido(){
+ if(!sesion)throw Error('SIN_SESION');
+ if(Date.now()<sesion.exp-60000)return sesion.access;
+ const r=await fetch(API+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({refresh_token:sesion.refresh})});
+ if(!r.ok)throw Error('SIN_SESION');
+ guardarSesion(await r.json());return sesion.access;
+}
+async function api(ruta,opts={}){
+ const t=await tokenValido();
+ const r=await fetch(API+'/rest/v1/'+ruta,{...opts,headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+t,Prefer:'return=representation',...(opts.headers||{})}});
+ const txt=await r.text();
+ if(!r.ok){let m='';try{m=JSON.parse(txt).message}catch{}throw Error(m||'Error '+r.status)}
+ return txt?JSON.parse(txt):null;
+}
+function manejarError(e){if(e.message==='SIN_SESION')cerrarSesion();else alert(e.message)}
+
+async function cargar(){
+ const filas=await api('publicaciones?select=*&order=fecha_hora.asc');
+ publicaciones=filas.map(r=>({id:r.id,red:r.red_social,texto:r.contenido,fecha:fechaLocal(new Date(r.fecha_hora)),estado:r.estado}));
+ render();sincronizarAvisos();
+}
+async function cambiarEstado(id){
+ const p=publicaciones.find(x=>x.id===id);if(!p)return;
+ try{await api('publicaciones?id=eq.'+id,{method:'PATCH',body:JSON.stringify({estado:p.estado==='Pendiente'?'Publicada':'Pendiente'}),headers:{Prefer:'return=minimal'}});await cargar()}catch(e){manejarError(e)}
+}
+async function eliminar(id){
+ if(!confirm('¿Eliminar esta publicación?'))return;
+ try{await api('publicaciones?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});await cargar()}catch(e){manejarError(e)}
+}
+
+/* ---------- Avisos nativos (solo en la app Android) ---------- */
+const LN=window.Capacitor?.Plugins?.LocalNotifications;
+function idAviso(t){let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)%2147483000+1}
+async function sincronizarAvisos(){
+ if(!LN)return;
+ try{
+  let perm=await LN.checkPermissions();
+  if(perm.display!=='granted'){perm=await LN.requestPermissions();if(perm.display!=='granted')return}
+  const pend=await LN.getPending();
+  if(pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+  const ahora=new Date();
+  const avisos=publicaciones.filter(p=>p.estado==='Pendiente').map(p=>({id:idAviso(p.id),title:'Publicar en '+p.red,body:String(p.texto).slice(0,140),schedule:{at:new Date(p.fecha),allowWhileIdle:true}})).filter(a=>a.schedule.at>ahora);
+  if(avisos.length)await LN.schedule({notifications:avisos});
+ }catch(err){console.warn('Avisos no programados',err)}
+}
+
+/* ---------- Calendario y lista ---------- */
 function escaparICS(s){return String(s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')}
 function utc(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
 function calendario(id){let p=publicaciones.find(x=>x.id===id);if(!p)return;let a=new Date(p.fecha),b=new Date(a.getTime()+900000);let lineas=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Social Agenda//ES','BEGIN:VEVENT','UID:'+p.id+'@social-agenda.local','DTSTAMP:'+utc(new Date()),'DTSTART:'+utc(a),'DTEND:'+utc(b),'SUMMARY:'+escaparICS('Publicar en '+p.red),'DESCRIPTION:'+escaparICS(p.texto),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT15M','DESCRIPTION:Recordatorio Social Agenda','END:VALARM','END:VEVENT','END:VCALENDAR'];let url=URL.createObjectURL(new Blob([lineas.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));let aTag=document.createElement('a');aTag.href=url;aTag.download='social-agenda.ics';document.body.appendChild(aTag);aTag.click();aTag.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);alert('Archivo de recordatorio descargado. Importalo al calendario de tu Samsung para activar el aviso.')}
-function acciones(p){let d=document.createElement('div');d.className='actions';d.append(boton('✏️ Editar','secondary',()=>editar(p.id)),boton('📆 Recordatorio','',()=>calendario(p.id)),boton(p.estado==='Pendiente'?'✅ Publicada':'↩️ Pendiente','success',()=>estado(p.id)),boton('🗑️ Eliminar','danger',()=>eliminar(p.id)));return d}
+function acciones(p){let d=document.createElement('div');d.className='actions';d.append(boton('✏️ Editar','secondary',()=>editar(p.id)),boton('📆 Recordatorio','',()=>calendario(p.id)),boton(p.estado==='Pendiente'?'✅ Publicada':'↩️ Pendiente','success',()=>cambiarEstado(p.id)),boton('🗑️ Eliminar','danger',()=>eliminar(p.id)));return d}
 function renderLista(){lista.replaceChildren();$('resumen').textContent=`${publicaciones.filter(p=>p.estado==='Pendiente').length} pendientes · ${publicaciones.length} en total`;if(!publicaciones.length){lista.textContent='Todavía no tenés publicaciones.';return}for(let p of [...publicaciones].sort((a,b)=>a.fecha.localeCompare(b.fecha))){let d=document.createElement('div');d.className='item';let h=document.createElement('h3');h.textContent=p.red;let t=document.createElement('p');t.textContent=p.texto;let f=document.createElement('p');f.textContent='📅 '+fecha24(p.fecha);let e=document.createElement('p');e.textContent='Estado: '+p.estado;d.append(h,t,f,e,acciones(p));lista.append(d)}}
-function renderCalendario(){let y=vista.getFullYear(),m=vista.getMonth(),dias=$('dias');$('mes').textContent=vista.toLocaleDateString('es-AR',{month:'long',year:'numeric'});dias.replaceChildren();for(let s of ['L','M','M','J','V','S','D']){let d=document.createElement('div');d.className='weekday';d.textContent=s;dias.append(d)}let offset=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<offset;i++){let d=document.createElement('span');dias.append(d)}let n=new Date(y,m+1,0).getDate();for(let i=1;i<=n;i++){let key=`${y}-${String(m+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`,items=publicaciones.filter(p=>claveDia(p)===key);let b=document.createElement('button');b.type='button';b.className='day'+(items.length?' has':'')+(key===seleccionado?' selected':'')+(key===`${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`?' today':'');b.setAttribute('aria-label',`${i} de ${$('mes').textContent}, ${items.length} publicaciones`);b.setAttribute('aria-pressed',String(key===seleccionado));let num=document.createElement('span');num.textContent=i;b.append(num);if(items.length){let dot=document.createElement('span');dot.className='dot';dot.textContent=items.length;b.append(dot)}b.addEventListener('click',()=>{seleccionado=key;renderCalendario()});dias.append(b)}let [yy,mm,dd]=seleccionado.split('-').map(Number);$('seleccion').textContent=`Publicaciones del ${String(dd).padStart(2,'0')}/${String(mm).padStart(2,'0')}/${yy}`;let cont=$('eventos');cont.replaceChildren();let items=publicaciones.filter(p=>claveDia(p)===seleccionado).sort((a,b)=>a.fecha.localeCompare(b.fecha));if(!items.length){let p=document.createElement('p');p.className='muted';p.textContent='No hay publicaciones para este día.';cont.append(p)}for(let p of items){let d=document.createElement('div');d.className='entry';let h=document.createElement('strong');h.textContent=`${p.fecha.slice(11,16)} · ${p.red} · ${p.estado}`;let t=document.createElement('p');t.textContent=p.texto;d.append(h,t,acciones(p));cont.append(d)}}
+function renderCalendario(){
+ const y=vista.getFullYear(),m=vista.getMonth(),dias=$('dias');
+ $('mes').textContent=vista.toLocaleDateString('es-AR',{month:'long',year:'numeric'});
+ dias.replaceChildren();
+ for(const s of ['L','M','M','J','V','S','D']){const d=document.createElement('div');d.className='weekday';d.textContent=s;dias.append(d)}
+ const offset=(new Date(y,m,1).getDay()+6)%7;
+ for(let i=0;i<offset;i++)dias.append(document.createElement('span'));
+ const n=new Date(y,m+1,0).getDate(),hoyKey=fechaLocal(hoy).slice(0,10);
+ for(let i=1;i<=n;i++){
+  const key=`${y}-${p2(m+1)}-${p2(i)}`,items=publicaciones.filter(p=>claveDia(p)===key);
+  const b=document.createElement('button');b.type='button';
+  b.className='day'+(items.length?' has':'')+(key===seleccionado?' selected':'')+(key===hoyKey?' today':'');
+  b.setAttribute('aria-label',`${i} de ${$('mes').textContent}, ${items.length} publicaciones`);
+  b.setAttribute('aria-pressed',String(key===seleccionado));
+  const num=document.createElement('span');num.textContent=i;b.append(num);
+  if(items.length){const dot=document.createElement('span');dot.className='dot';dot.textContent=items.length;b.append(dot)}
+  b.addEventListener('click',()=>{seleccionado=key;renderCalendario()});
+  dias.append(b);
+ }
+ const [yy,mm,dd]=seleccionado.split('-').map(Number);
+ $('seleccion').textContent=`Publicaciones del ${p2(dd)}/${p2(mm)}/${yy}`;
+ const cont=$('eventos');cont.replaceChildren();
+ const items=publicaciones.filter(p=>claveDia(p)===seleccionado).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='No hay publicaciones para este día.';cont.append(p)}
+ for(const p of items){const d=document.createElement('div');d.className='entry';const h=document.createElement('strong');h.textContent=`${p.fecha.slice(11,16)} · ${p.red} · ${p.estado}`;const t=document.createElement('p');t.textContent=p.texto;d.append(h,t,acciones(p));cont.append(d)}
+}
 function render(){renderLista();renderCalendario()}
-$('prev').addEventListener('click',()=>{vista=new Date(vista.getFullYear(),vista.getMonth()-1,1);seleccionado=`${vista.getFullYear()}-${String(vista.getMonth()+1).padStart(2,'0')}-01`;renderCalendario()});
-$('next').addEventListener('click',()=>{vista=new Date(vista.getFullYear(),vista.getMonth()+1,1);seleccionado=`${vista.getFullYear()}-${String(vista.getMonth()+1).padStart(2,'0')}-01`;renderCalendario()});
-form.addEventListener('submit',e=>{e.preventDefault();let instante=new Date(fecha.value);if(!Number.isFinite(instante.getTime())||instante<=new Date()){alert('Elegí una fecha y hora futuras.');return}let id=editarId.value;let nuevo={id:id||crypto.randomUUID(),red:red.value,texto:texto.value.trim(),fecha:fecha.value,estado:'Pendiente'};if(!nuevo.texto)return;let anterior=publicaciones;if(id)publicaciones=publicaciones.map(p=>p.id===id?{...nuevo,estado:p.estado}:p);else publicaciones.push(nuevo);if(!guardarDatos()){publicaciones=anterior;return}seleccionado=claveDia(nuevo);let [y,m]=seleccionado.split('-').map(Number);vista=new Date(y,m-1,1);limpiar();render();alert('Publicación guardada.')});cancelar.addEventListener('click',limpiar);render();
+
+/* ---------- Eventos ---------- */
+$('prev').addEventListener('click',()=>{vista=new Date(vista.getFullYear(),vista.getMonth()-1,1);seleccionado=`${vista.getFullYear()}-${p2(vista.getMonth()+1)}-01`;renderCalendario()});
+$('next').addEventListener('click',()=>{vista=new Date(vista.getFullYear(),vista.getMonth()+1,1);seleccionado=`${vista.getFullYear()}-${p2(vista.getMonth()+1)}-01`;renderCalendario()});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const inst=new Date(fecha.value);
+ if(!Number.isFinite(inst.getTime())){alert('Elegí una fecha y hora válidas.');return}
+ const txt=texto.value.trim();if(!txt)return;
+ const id=editarId.value;
+ if(!id&&inst<=new Date()){alert('Elegí una fecha y hora futuras.');return}
+ const datos={red_social:red.value,contenido:txt,fecha_hora:inst.toISOString()};
+ try{
+  if(id)await api('publicaciones?id=eq.'+id,{method:'PATCH',body:JSON.stringify(datos),headers:{Prefer:'return=minimal'}});
+  else await api('publicaciones',{method:'POST',body:JSON.stringify({...datos,usuario_id:sesion.uid,estado:'Pendiente'}),headers:{Prefer:'return=minimal'}});
+  seleccionado=fecha.value.slice(0,10);const [y,m]=seleccionado.split('-').map(Number);vista=new Date(y,m-1,1);
+  limpiar();await cargar();alert('Publicación guardada.');
+ }catch(err){manejarError(err)}
+});
+cancelar.addEventListener('click',limpiar);
+
+/* ---------- Login ---------- */
+function mostrarLogin(){$('login').hidden=false;$('app').hidden=true;$('estadoLogin').textContent=''}
+function entrar(){$('login').hidden=true;$('app').hidden=false;cargar().catch(manejarError)}
+$('acceso').addEventListener('submit',async e=>{
+ e.preventDefault();const b=$('entrar');b.disabled=true;$('estadoLogin').textContent='Verificando...';
+ try{
+  const r=await fetch(API+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({email:$('correo').value.trim(),password:$('clave').value})});
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error_description||d.msg||'No se pudo ingresar');
+  guardarSesion(d);$('clave').value='';entrar();
+ }catch(err){$('estadoLogin').textContent='No se pudo ingresar: '+err.message}
+ finally{b.disabled=false}
+});
+$('salir').addEventListener('click',async()=>{
+ if(sesion){try{await fetch(API+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+sesion.access}})}catch{}}
+ cerrarSesion();
+});
+
+if(sesion)entrar();else mostrarLogin();
 </script></body></html>
