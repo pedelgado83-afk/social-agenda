@@ -56,7 +56,7 @@ footer{text-align:center;padding:18px;color:var(--muted);font-size:11px;letter-s
 <main>
 <section class="card" id="login" hidden>
 <h2>🔐 Ingresar</h2>
-<form id="acceso"><label for="correo">Correo electrónico</label><input id="correo" type="email" autocomplete="username" required><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required><button class="full" id="entrar" type="submit">Ingresar</button></form>
+<form id="acceso"><label for="correo">Usuario o correo electrónico</label><input id="correo" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required><button class="full" id="entrar" type="submit">Ingresar</button></form>
 <p id="estadoLogin" role="status" aria-live="polite"></p>
 </section>
 <div id="app" hidden>
@@ -191,7 +191,7 @@ function entrar(){$('login').hidden=true;$('app').hidden=false;cargar().catch(ma
 $('acceso').addEventListener('submit',async e=>{
  e.preventDefault();const b=$('entrar');b.disabled=true;$('estadoLogin').textContent='Verificando...';
  try{
-  const r=await fetch(API+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({email:$('correo').value.trim(),password:$('clave').value})});
+  const r=await fetch(API+'/functions/v1/partum-login',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({identity:$('correo').value.trim(),password:$('clave').value})});
   const d=await r.json();
   if(!r.ok)throw Error(d.error_description||d.msg||'No se pudo ingresar');
   guardarSesion(d);$('clave').value='';entrar();
