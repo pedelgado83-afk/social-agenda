@@ -1,11 +1,58 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Social Agenda</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#edf2f9;color:#17243a;font:16px Arial,sans-serif}header{background:#152f60;color:white;text-align:center;padding:24px 12px}h1{margin:0}main{max-width:650px;margin:auto;padding:16px}.card{background:white;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 3px 12px #0001}h2{color:#173b78}label{display:block;font-weight:bold;margin-top:12px}input,select,textarea{width:100%;padding:12px;margin-top:6px;border:1px solid #ccd5e2;border-radius:9px;font-size:16px}textarea{min-height:100px}button{border:0;border-radius:9px;padding:11px 12px;background:#1769d2;color:white;font-size:15px;cursor:pointer}button:focus-visible{outline:3px solid orange}button.secondary{background:#58708f}button.danger{background:#b52f40}button.success{background:#168653}.full{width:100%;margin-top:14px}.item{border-top:1px solid #ddd;padding:12px 0}.item p{white-space:pre-wrap;overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:7px}.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.cal-head h3{margin:0;text-align:center;text-transform:capitalize}.cal-head button{min-width:40px}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}.weekday{text-align:center;font-size:12px;font-weight:bold;color:#56657d;padding:8px 0}.day{background:#f0f4fa;color:#17243a;border:2px solid transparent;border-radius:9px;min-height:52px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px}.day:disabled{background:transparent}.day.selected{border-color:#1769d2;background:#dbeafe}.day.today{font-weight:bold;text-decoration:underline}.dot{background:#1769d2;color:white;border-radius:12px;font-size:11px;padding:1px 5px}.day.has{background:#e6efff}.day.selected.has{background:#dbeafe}.muted{color:#68758b}.entry{border-left:4px solid #1769d2;padding:8px 10px;margin:10px 0;background:#f5f8fd;border-radius:6px}.entry p{white-space:pre-wrap;overflow-wrap:anywhere}footer{text-align:center;padding:18px;color:#667}
+<style>@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+:root{--cream:#F8F4EC;--navy:#1F2E3D;--terra:#C4553B;--peach:#F2D7D0;--white:#FFFFFF;--line:#E5D8CC;--muted:#69727A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--navy);font:400 15px/1.55 'Montserrat',Inter,Roboto,sans-serif}
+header{position:relative;background:var(--cream);color:var(--navy);text-align:left;padding:22px max(20px,calc((100vw - 720px)/2));border-bottom:1px solid var(--line)}
+header:after{content:"";position:absolute;bottom:0;left:max(20px,calc((100vw - 720px)/2));width:68px;height:3px;background:var(--terra)}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-mark{width:46px;height:46px;border:1.5px solid var(--terra);border-radius:50%;display:grid;place-items:center;color:var(--terra);flex:none}
+.brand-mark svg{width:25px;height:25px}
+.brand-name{font-size:18px;line-height:1.1;letter-spacing:.18em;font-weight:600;color:var(--terra)}
+.brand-sub{margin-top:4px;font-size:9px;letter-spacing:.19em;font-weight:600}
+h1{font:600 30px/1.15 'Playfair Display',Georgia,serif;margin:22px 0 3px}
+header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:720px;margin:auto;padding:22px 16px}
+.card{background:var(--white);border:1px solid #eee5dc;border-radius:15px;padding:22px;margin-bottom:16px;box-shadow:0 4px 16px rgba(31,46,61,.045)}
+h2{font:600 23px/1.25 'Playfair Display',Georgia,serif;color:var(--navy);margin:0 0 18px}
+h2:after{content:"";display:block;width:34px;height:2px;background:var(--terra);margin-top:10px}
+h3{color:var(--navy);font-size:16px;font-weight:600}
+label{display:block;font-weight:600;margin-top:14px;color:var(--navy);font-size:13px}
+input,select,textarea{width:100%;padding:12px 13px;margin-top:6px;border:1px solid #d8d1c8;border-radius:8px;background:#fff;color:var(--navy);font:400 15px 'Montserrat',Inter,Roboto,sans-serif}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--peach);border-color:var(--terra)}
+textarea{min-height:112px}
+button{border:1px solid var(--terra);border-radius:8px;padding:11px 13px;background:var(--terra);color:white;font:600 13px 'Montserrat',Inter,Roboto,sans-serif;cursor:pointer;transition:background .15s,transform .15s}
+button:hover{background:#ad4933;transform:translateY(-1px)}
+button:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+button.secondary{background:var(--peach);border-color:var(--peach);color:var(--navy)}
+button.danger{background:var(--navy);border-color:var(--navy)}
+button.success{background:var(--navy);border-color:var(--navy)}
+.full{width:100%;margin-top:14px}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item p{white-space:pre-wrap;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:7px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cal-head h3{margin:0;text-align:center;text-transform:capitalize;font-family:'Playfair Display',Georgia,serif;font-size:18px}
+.cal-head button{min-width:40px;padding:9px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
+.weekday{text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:8px 0}
+.day{background:var(--cream);color:var(--navy);border:1.5px solid transparent;border-radius:8px;min-height:52px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font:500 13px 'Montserrat',Inter,Roboto,sans-serif}
+.day:disabled{background:transparent}
+.day.selected{border-color:var(--terra);background:var(--peach)}
+.day.today{font-weight:700;text-decoration:underline;text-decoration-color:var(--terra);text-underline-offset:3px}
+.dot{background:var(--terra);color:white;border-radius:12px;font-size:10px;padding:1px 5px}
+.day.has{background:#f7e9e4}.day.selected.has{background:var(--peach)}
+.muted{color:var(--muted)}
+.entry{border-left:3px solid var(--terra);padding:10px 12px;margin:10px 0;background:var(--cream);border-radius:0 7px 7px 0}
+.entry p{white-space:pre-wrap;overflow-wrap:anywhere}
+footer{text-align:center;padding:18px;color:var(--muted);font-size:11px;letter-spacing:.04em}
+@media(min-width:600px){main{padding-top:28px}.card{padding:26px}.brand-name{font-size:19px}}
+@media(max-width:420px){header{padding-top:18px;padding-bottom:20px}.brand-mark{width:40px;height:40px}.brand-name{font-size:16px}h1{font-size:27px}.card{padding:18px}.actions button{font-size:12px;padding:10px}}
 </style>
 </head>
 <body>
-<header><h1>📅 Social Agenda</h1><p>Organizá tus publicaciones</p></header>
+<header><div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><circle cx="16" cy="8" r="3.5"/><circle cx="23" cy="8" r="3.5"/><path d="M3.5 20v-4.2A4.3 4.3 0 0 1 7.8 11.5h.8A4.3 4.3 0 0 1 13 15.8v4.2M12 20v-4.2a4.3 4.3 0 0 1 4-4.3 4.3 4.3 0 0 1 4 4.3V20m-1 0v-4.2a4.3 4.3 0 0 1 4.3-4.3h.8a4.3 4.3 0 0 1 4.3 4.3V20M3.5 20h24"/></svg></div><div><div class="brand-name">PARTUM</div><div class="brand-sub">CAPITAL HUMANO</div></div></div><h1>Agenda Social</h1><p>Organizá tus publicaciones</p></header>
 <main>
 <section class="card" id="login" hidden>
 <h2>🔐 Ingresar</h2>
@@ -18,7 +65,7 @@
 <section class="card"><h2>📋 Mis publicaciones</h2><p id="resumen"></p><div id="lista"></div></section>
 <button id="salir" type="button" class="secondary full">Cerrar sesión</button>
 </div>
-</main><footer>Social Agenda</footer>
+</main><footer>PARTUM CAPITAL HUMANO · AGENDA SOCIAL</footer>
 
 <script>
 const API='https://toskthtgkscupkurkahp.supabase.co',KEY='sb_publishable_LIoz2QdI59xfOk7fEVNBLA_K4cwwWXN';
