@@ -1,6 +1,6 @@
 {
   "name": "social-agenda",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Social Agenda: calendario de publicaciones con avisos nativos en Android",
   "scripts": {
